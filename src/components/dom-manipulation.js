@@ -1,5 +1,6 @@
 import { getTodos, getTodosByProject, getTodosByDate, createTodo, editTodo, setTodoCompletion, deleteTodo } from "./todos.js"
 import { format, parseISO, isBefore, startOfToday } from "date-fns";
+import { getProjects } from "./projects.js";
 
 let editingTodoId = null;
 let activeFilter = { type: "all", value: null };
@@ -283,5 +284,19 @@ export function showTodosByFilter(type, value = null) {
     }
 
     showTodos(todos);
+}
+
+export function populateProjectDropdown() {
+    const projectSelect = document.querySelector("#project");
+
+    projectSelect.replaceChildren();
+
+    getProjects().forEach(projectName => {
+        const option = document.createElement("option");
+        option.value = projectName;
+        option.textContent = projectName;
+
+        projectSelect.appendChild(option);
+    });
 }
 

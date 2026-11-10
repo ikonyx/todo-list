@@ -1,4 +1,6 @@
-import { showTodosByFilter } from "./dom-manipulation.js";
+import { showTodosByFilter, populateProjectDropdown } from "./dom-manipulation.js";
+import { getProjects } from "./projects.js";
+import { createProjectDialog, createDeleteDialog, createRenameDialog } from "./project-dialogs.js";
 
 
 function addAllTasks(sidebar) {
@@ -55,56 +57,96 @@ function addDateFilters(sidebar) {
     });
 }
 
+function refreshProjectUI() {
+    addSidebarContent();
+    populateProjectDropdown();
+}
+
+
+function renderProjects(projects, openDeleteDialog, openRenameDialog) {
+    getProjects().forEach(projectName => {
+        const project = document.createElement("li");
+
+        const projectNameText = document.createElement("span");
+        projectNameText.textContent = projectName;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "x";
+        deleteButton.setAttribute("aria-label", `Delete ${projectName}`);
+
+        const renameButton = document.createElement("button");
+        renameButton.type = "button";
+        renameButton.textContent = "edit";
+
+        project.append(projectNameText, renameButton, deleteButton);
+        projects.appendChild(project);
+
+        projectNameText.addEventListener("click", () => {
+            showTodosByFilter("project", projectName);
+        });
+
+        deleteButton.addEventListener("click", () => {
+            openDeleteDialog(projectName);
+        });
+
+        renameButton.addEventListener("click", () => {
+            openRenameDialog(projectName);
+        });
+    });
+}
+
+function addProjectButton(projects, projectDialog) {
+    const item = document.createElement("li");
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "+ Add Project";
+
+    item.appendChild(button);
+    projects.appendChild(item);
+
+    button.addEventListener("click", () => {
+        projectDialog.open();
+    });
+}
+
 function addProjects(sidebar) {
     const projectsTitle = document.createElement("h3");
     projectsTitle.textContent = "Projects";
 
-    const projects= document.createElement("ul");
+    const projects = document.createElement("ul");
 
-    const workProject = document.createElement("li");
-    workProject.textContent = "Work";
+    const projectDialog = createProjectDialog(refreshProjectUI);
 
-    const hobbiesProject = document.createElement("li");
-    hobbiesProject.textContent = "Hobbies";
-
-    const theOdinProject = document.createElement("li");
-    theOdinProject.textContent = "The Odin Project";
-
-    const bucketListProject = document.createElement("li");
-    bucketListProject.textContent = "Bucket List";
-
-    sidebar.appendChild(projectsTitle);
-    sidebar.appendChild(projects);
-    projects.appendChild(workProject);
-    projects.appendChild(hobbiesProject);
-    projects.appendChild(theOdinProject);
-    projects.appendChild(bucketListProject);
-
-
-    workProject.addEventListener("click", () => {
-        showTodosByFilter("project", "Work");
+    const deleteDialog = createDeleteDialog(() => {
+        refreshProjectUI();
+        showTodosByFilter("all");
     });
 
-    hobbiesProject.addEventListener("click", () => {
-        showTodosByFilter("project", "Hobbies");
+    const renameDialog = createRenameDialog(() => {
+        refreshProjectUI();
+        showTodosByFilter("all");
     });
 
-    theOdinProject.addEventListener("click", () => {
-        showTodosByFilter("project", "The Odin Project");
-    });
+    sidebar.append(projectsTitle, projects);
 
-    bucketListProject.addEventListener("click", () => {
-        showTodosByFilter("project", "Bucket List");
-    });
+    sidebar.append(projectDialog.dialog, deleteDialog.dialog, renameDialog.dialog);
+
+    renderProjects(projects, deleteDialog.open, renameDialog.open);
+
+    addProjectButton(projects, projectDialog);
 }
 
 
 export function addSidebarContent() {
     const sidebar = document.querySelector("#sidebar");
 
+    sidebar.replaceChildren();
+
     addAllTasks(sidebar);
     addDateFilters(sidebar);
     addProjects(sidebar);
-    
+     
 }
 

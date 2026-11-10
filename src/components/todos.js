@@ -132,3 +132,33 @@ export function getTodosByDate(filter) {
         }
     });
 }
+
+export function renameTodosProject(oldName, newName) {
+    let hasChanges = false;
+
+    myTodos.forEach(todo => {
+        if (todo.project === oldName) {
+            todo.project = newName;
+            hasChanges = true;
+        }
+    });
+
+    if (hasChanges) {
+        saveTodos();
+    }
+}
+
+export function deleteTodosByProject(projectName) {
+    const remainingTodos = myTodos.filter(
+        todo => todo.project !== projectName
+    );
+
+    if (remainingTodos.length === myTodos.length) {
+        return false;
+    }
+
+    myTodos = remainingTodos;
+    saveTodos();
+
+    return true;
+}
