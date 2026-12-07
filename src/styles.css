@@ -1,22 +1,41 @@
-body,
-html {
-  height: 100%;
-  margin: 0;
-}
-
-#container {
-    display: grid;
-    grid-template: 1fr 6fr 0.5fr / 1fr 3fr;
-    height: 100%;
+* {
     box-sizing: border-box;
 }
 
-header {
-    grid-column: span 2;
+body, 
+html {
+    min-height: 100%;
+    margin: 0;
+    color: aliceblue;
+}
+
+
+#container {
+    display: grid;
+    min-height: 100vh;
+    grid-template-columns: 300px 1fr;
+    grid-template-rows: 180px 1fr;
+    grid-template-areas:
+        "sidebar header"
+        "sidebar main";
 }
 
 #sidebar {
-    grid-row: span 2;
+    grid-area: sidebar;
+    background-color: rgb(36, 19, 103);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+header {
+    grid-area: header;
+}
+
+#todos-container {
+    grid-area: main;
+    color: black;
 }
 
 .todo {
@@ -25,3 +44,138 @@ header {
     height: 4rem;
     align-items: center;
 }
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-item, 
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem;
+    font-size: 1.2rem;
+}
+
+#overdue-icon circle {
+    fill: red;
+    stroke: red;
+}
+
+#overdue-icon path {
+    stroke: white;
+}
+
+#today-icon {
+    fill: orange;
+    stroke: orange;
+}
+
+.project-folder-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.sidebar-item:hover,
+.sidebar-item.active {
+    background-color: rgb(20, 133, 208);
+    cursor: pointer;
+}
+
+#date-filters-container {
+    margin-bottom: 1.5rem;
+}
+
+#project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-left: 1rem;
+    margin-right: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.project-menu-button {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    color: aliceblue;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.project-menu {
+    position: fixed;
+    inset: auto;
+    z-index: 9999;
+
+    min-width: 160px;
+    margin: 0;
+    padding: 6px;
+
+    flex-direction: column;
+    gap: 4px;
+
+    background-color: rgb(36, 19, 103);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.project-menu:popover-open {
+    display: flex;
+}
+
+.project-menu-option {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: aliceblue;
+    text-align: left;
+    cursor: pointer;
+}
+
+.project-menu-option:hover {
+    background-color: rgb(20, 133, 208);
+}
+
+.project-menu-option.delete-option {
+    color: rgb(245, 73, 39);
+}
+
+#projects-list-container {
+    display: grid;
+    height: 324px;
+    grid-template-rows: 224px 100px;
+    flex-shrink: 0;
+}
+
+#projects-list-container ul {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    scroll-snap-type: y mandatory;
+    
+}
+
+#projects-list-container .sidebar-item {
+    height: 56px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+}
+
+.sidebar-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    max-width: 150px;
+}
+
